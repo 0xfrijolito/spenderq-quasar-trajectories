@@ -1,0 +1,115 @@
+# Central project configuration (SPEC_GUIDE.md — Regla 2)
+# Secrets / API keys belong in .env (never committed to Git).
+
+project:
+  name: "spenderq-quasar-trajectories"
+  seed: 1337
+
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  figures_composite: "results/figures/composite"
+  figures_panels: "results/figures/panels"
+  tables_dir: "results/tables"
+  audit_dir: "results/audit"
+  papers_dir: "docs/papers"
+
+hardware:
+  cpu_n_jobs: 8           # Intel i7 14th Gen (joblib / sklearn / numba / pynndescent)
+  use_gpu: true           # NVIDIA RTX 4060 (8 GB VRAM) with automatic CPU fallback
+  gpu_device: "cuda:0"
+  mixed_precision: true   # torch.amp autocast (bf16/fp16) to stay safely under 8 GB VRAM
+  total_ram_gb: 16        # 16 GB RAM DDR4 3200 MHz — use memmap/HDF5 streaming
+  batch_size: 128         # Optimal for RTX 4060 8 GB VRAM (~2.4 GB peak with bfloat16 AMP)
+
+cosmology:
+  # Planck Collaboration (2020, A&A 641, A6; arXiv:1807.06209)
+  H0: 67.4
+  Om0: 0.315
+  Tcmb0: 2.7255
+
+plotting:
+  dpi: 300
+  font_family: "serif"
+  palette_communities: ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2"]
+  cmap_density: "magma"
+  cmap_diverging: "RdBu_r"
+  cmap_continuous: "viridis"
+
+selection:
+  # Primary optical-UV overlap window where broad/narrow lines, dust reddening,
+  # AND host-galaxy dilution (FRAC_HOST_5100, DN4000, CIGALE AGNFRAC) are all measurable.
+  z_min: 0.10
+  z_max: 0.80
+  sn_min: 10.0             # Median continuum S/N per pixel (ablation at sn_min=10.0 in Phase 4)
+  sn_high_fidelity: 15.0
+  min_valid_pixel_frac: 0.85
+  overlap_rest_min_aa: 3275.0
+  overlap_rest_max_aa: 5455.0
+  norm_window_rest_aa: [5080.0, 5130.0]
+  norm_window_ablation_aa: [4200.0, 4250.0]
+  max_ebv_mw: 0.25        # Avoid severe Galactic foreground extinction
+  target_sample_size: 50000
+  # Optional secondary cosmic-noon UV extension (no host dilution; CIV/MgII + reddening)
+  uv_extension:
+    enabled: false
+    z_min: 1.50
+    z_max: 2.50
+    sn_min: 5.0
+
+spenderq:
+  # Architecture based on Melchior et al. (2023), Liang et al. (2023a), Hahn et al. (2025)
+  latent_dim: 10
+  latent_dim_ablation: [6, 12]
+  rest_wave_min_aa: 2000.0
+  rest_wave_max_aa: 8950.0
+  rest_wave_step_aa: 2.0
+  n_ensemble: 5
+  ensemble_seeds: [1337, 1338, 1339, 1340, 1341]
+  n_mask_iterations: 4
+  mask_sigma_redward_lya: 3.0
+  rebin_min_aa: 4.0
+  loss_weight_sim: 1.0
+  loss_weight_cons: 5.0
+  lr: 1.0e-3
+  epochs_per_iter: [12, 5, 5, 5]
+  max_epochs_per_iter: 12
+  train_val_test_split: [0.80, 0.10, 0.10]
+
+manifold:
+  # CkNN (Berry & Sauer 2019; arXiv:1606.02353) + Self-Tuning (Zelnik-Manor & Perona 2004)
+  graph_type: "cknn"
+  cknn_k: 25
+  cknn_k_grid: [15, 25, 40]
+  cknn_delta: 1.0
+  cknn_delta_grid: [0.8, 1.0, 1.2]
+  diffusion_alpha: 1.0    # Anisotropic density-invariant Diffusion Maps (Coifman & Lafon 2006)
+  n_diffusion_components: 10
+  leiden_resolution: 0.05
+  leiden_resolution_grid: [0.02, 0.05, 0.10, 0.20]
+  paga_connectivity_threshold: 0.05
+
+trajectories:
+  # ElPiGraph (Albergante et al. 2018) + DPT (Haghverdi et al. 2016) + Ripser (Bauer 2021)
+  elpigraph_max_nodes: 18
+  elpigraph_lambda: 0.02
+  elpigraph_mu: 0.20
+  elpigraph_bootstrap_iters: 200
+  branch_stability_threshold: 0.80
+  tda_subsample_size: 3000
+  tda_n_repeats: 20
+  tda_max_dim: 1
+
+matching:
+  # Strict confounder matching on (z, log L_bol, log S/N) for Phase 3 blind validation
+  caliper_z: 0.02
+  caliper_log_lbol: 0.06
+  caliper_log_snr: 0.03
+  max_smd: 0.10
+
+validation:
+  mc_realizations: 50
+  bootstrap_iters: 1000
+  fdr_alpha: 0.05
+  min_cliff_delta: 0.15
+  strong_cliff_delta: 0.33

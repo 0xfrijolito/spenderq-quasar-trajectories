@@ -1,0 +1,45 @@
+# Environments & secrets
+venv/
+.venv/
+.env
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Heavy datasets (publish on Zenodo instead of Git)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.fits
+*.fits.gz
+*.fit
+*.parquet
+*.h5
+*.hdf5
+*.npz
+*.pt
+*.pth
+*.ckpt
+
+# Local reference PDFs (keep REFERENCES.md tracked)
+docs/papers/**/*.pdf
+docs/papers/*.pdf
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+SPEC.md
